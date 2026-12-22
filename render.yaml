@@ -1,0 +1,24 @@
+databases:
+  - name: buildora-db
+    plan: free
+
+services:
+  - type: web
+    name: buildora-api
+    runtime: python
+    plan: free
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn buildora.wsgi:application --bind 0.0.0.0:$PORT"
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: buildora-db
+          property: connectionString
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_ALLOWED_HOSTS
+        value: ".onrender.com,localhost,127.0.0.1"
+      - key: DJANGO_MAILER_BACKEND
+        value: "django.core.mail.backends.smtp.EmailBackend"
